@@ -1,0 +1,33 @@
+package core_server
+
+import (
+	"context"
+
+	pb "github.com/Hodorev-Evgeny/mini-observability-platform-api/api/ingest"
+)
+
+func (s *Server) RegisterServer(
+	ctx context.Context,
+	req *pb.RequestRegisterServer,
+) (*pb.ResponseRegisterServer, error) {
+	return &pb.ResponseRegisterServer{}, nil
+}
+
+func (s *Server) GiveHeartbeat(
+	ctx context.Context,
+	req *pb.RequestHeartbeat,
+) (*pb.ResponseHeartbeat, error) {
+	return &pb.ResponseHeartbeat{}, nil
+}
+
+func (s *Server) StreamMetrics(
+	stream pb.Ingest_StreamMetricsServer,
+) error {
+	return nil
+}
+
+func (s *Server) StreamLogs(
+	stream pb.Ingest_StreamLogsServer,
+) error {
+	return nil
+}
