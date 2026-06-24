@@ -1,28 +1,42 @@
 package core_server
 
 import (
-	core_logger "IngestService/internal/core/logger"
 	"context"
 	"fmt"
 	"log"
 	"net"
 	"time"
 
+	core_logger "github.com/Hodorev-Evgeny/IngestService/internal/core/logger"
 	pb "github.com/Hodorev-Evgeny/mini-observability-platform-api/api/ingest"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/reflection"
 )
+
+type IngestTransport interface {
+	StreamMetrics(
+		stream pb.Ingest_StreamMetricsServer,
+	) error
+
+	StreamLogs(
+		stream pb.Ingest_StreamLogsServer,
+	) error
+}
 
 type Server struct {
 	pb.UnimplementedIngestServer
-	config ServerConfig
-	log    core_logger.Logger
+	ingestcase IngestTransport
+	config     ServerConfig
+	log        core_logger.Logger
 }
 
 func NewServer(
 	config ServerConfig,
+	ingestcase IngestTransport,
 ) *Server {
 	return &Server{
-		config: config,
+		config:     config,
+		ingestcase: ingestcase,
 	}
 }
 
@@ -35,6 +49,7 @@ func (s *Server) Start(ctx context.Context) error {
 	opts := []grpc.ServerOption{}
 	grpcServer := grpc.NewServer(opts...)
 	pb.RegisterIngestServer(grpcServer, s)
+	reflection.Register(grpcServer) /// убрать на продакшене
 
 	ch := make(chan error)
 	go func() {

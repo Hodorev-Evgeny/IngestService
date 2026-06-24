@@ -1,14 +1,15 @@
 package main
 
 import (
-	core_logger "IngestService/internal/core/logger"
-	core_server "IngestService/internal/core/transport/server"
 	"context"
 	"fmt"
 	"os/signal"
 	"syscall"
 	"time"
 
+	core_logger "github.com/Hodorev-Evgeny/IngestService/internal/core/logger"
+	core_server "github.com/Hodorev-Evgeny/IngestService/internal/core/transport/server"
+	feature_ingest_transport "github.com/Hodorev-Evgeny/IngestService/internal/feature/ingest/transport"
 	"go.uber.org/zap"
 )
 
@@ -25,7 +26,8 @@ func main() {
 		fmt.Printf("error creating logger: %v\n", err)
 	}
 
-	server := core_server.NewServer(serverconfig)
+	ingestCase := feature_ingest_transport.NewIngestCase(nil)
+	server := core_server.NewServer(serverconfig, ingestCase)
 
 	logger.Info("starting server")
 	if err := server.Start(ctx); err != nil {
