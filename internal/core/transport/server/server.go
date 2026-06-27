@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"log"
 	"net"
-	"time"
 
 	core_logger "github.com/Hodorev-Evgeny/IngestService/internal/core/logger"
 	pb "github.com/Hodorev-Evgeny/mini-observability-platform-api/api/ingest"
@@ -19,6 +18,7 @@ type IngestTransport interface {
 	) error
 
 	StreamLogs(
+		ctx context.Context,
 		stream pb.Ingest_StreamLogsServer,
 	) error
 }
@@ -64,20 +64,9 @@ func (s *Server) Start(ctx context.Context) error {
 	case err := <-ch:
 		return err
 	case <-ctx.Done():
-		stop := make(chan struct{})
-		go func() {
-			defer close(stop)
-			grpcServer.GracefulStop()
-		}()
-
-		select {
-		case <-stop:
-			log.Println("grpc server stopped")
-			return nil
-		case <-time.After(s.config.TIMEOUT):
-			log.Println("grpc server timeout")
-			grpcServer.Stop()
-		}
+		grpcServer.Stop()
+		log.Println("grpc server stopped")
+		return nil
 	}
 	return nil
 }

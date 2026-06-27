@@ -8,7 +8,10 @@ import (
 	"time"
 
 	core_logger "github.com/Hodorev-Evgeny/IngestService/internal/core/logger"
+	core_kafka "github.com/Hodorev-Evgeny/IngestService/internal/core/repository/kafka"
 	core_server "github.com/Hodorev-Evgeny/IngestService/internal/core/transport/server"
+	feature_ingest_repository "github.com/Hodorev-Evgeny/IngestService/internal/feature/ingest/repository"
+	feature_ingest_service "github.com/Hodorev-Evgeny/IngestService/internal/feature/ingest/service"
 	feature_ingest_transport "github.com/Hodorev-Evgeny/IngestService/internal/feature/ingest/transport"
 	"go.uber.org/zap"
 )
@@ -26,7 +29,16 @@ func main() {
 		fmt.Printf("error creating logger: %v\n", err)
 	}
 
-	ingestCase := feature_ingest_transport.NewIngestCase(nil)
+	kafkaConfig := core_kafka.MustProducerKafkaConfig()
+	producer, errkafka := core_kafka.NewKafkaProducer(kafkaConfig)
+	if errkafka != nil {
+		logger.Fatal("error creating kafka producer", zap.Error(errkafka))
+		return
+	}
+
+	ingestRepository := feature_ingest_repository.CreateIngestRepository(producer)
+	ingestService := feature_ingest_service.NewIngestService(ingestRepository)
+	ingestCase := feature_ingest_transport.NewIngestCase(ingestService)
 	server := core_server.NewServer(serverconfig, ingestCase)
 
 	logger.Info("starting server")

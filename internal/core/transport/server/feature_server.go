@@ -31,5 +31,8 @@ func (s *Server) StreamMetrics(
 func (s *Server) StreamLogs(
 	stream pb.Ingest_StreamLogsServer,
 ) error {
-	return nil
+	ctx, cancel := context.WithTimeout(stream.Context(), s.config.TIMEOUT)
+	defer cancel()
+
+	return s.ingestcase.StreamLogs(ctx, stream)
 }
