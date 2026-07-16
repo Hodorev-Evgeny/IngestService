@@ -34,17 +34,16 @@ func NewKafkaProducer(
 }
 
 func (p *KafkaProducer) Produce(topic string, msg []byte) error {
+	ch := make(chan kafka.Event)
 	kafkaMsg := &kafka.Message{
 		TopicPartition: kafka.TopicPartition{
 			Topic: &topic,
 		},
 		Value: msg,
 	}
-	if err := p.producer.Produce(kafkaMsg, nil); err != nil {
+	if err := p.producer.Produce(kafkaMsg, ch); err != nil {
 		return fmt.Errorf("error sending message to kafka: %w", err)
 	}
-
-	ch := make(chan kafka.Event)
 
 	e := <-ch
 	switch e.(type) {

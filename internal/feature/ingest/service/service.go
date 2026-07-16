@@ -11,6 +11,11 @@ type IngestRepository interface {
 		ctx context.Context,
 		log []core_domain.LogDomain,
 	) error
+
+	SendMetrics(
+		ctx context.Context,
+		metrics []core_domain.MetricDomain,
+	) error
 }
 
 type IngestService struct {

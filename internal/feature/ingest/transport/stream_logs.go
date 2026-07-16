@@ -39,7 +39,6 @@ func (c IngestCase) StreamLogs(ctx context.Context, stream pb.Ingest_StreamLogsS
 			return nil
 		}
 		if err != nil {
-			// дожидаться окончания функции
 			ans := &pb.ResponseEventSend{
 				Message: fmt.Sprintf("Stream closed with error: %d", err),
 				Status:  pb.StatusSend_SERVER_ERROR,

@@ -2,7 +2,6 @@ package core_server
 
 import (
 	"context"
-	"fmt"
 
 	pb "github.com/Hodorev-Evgeny/mini-observability-platform-api/api/ingest"
 )
@@ -24,8 +23,10 @@ func (s *Server) GiveHeartbeat(
 func (s *Server) StreamMetrics(
 	stream pb.Ingest_StreamMetricsServer,
 ) error {
-	fmt.Println("StreamMetrics")
-	return s.ingestcase.StreamMetrics(stream)
+	ctx, cancel := context.WithTimeout(stream.Context(), s.config.TIMEOUT)
+	defer cancel()
+
+	return s.ingestcase.StreamMetrics(ctx, stream)
 }
 
 func (s *Server) StreamLogs(

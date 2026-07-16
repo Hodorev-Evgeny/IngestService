@@ -14,6 +14,7 @@ import (
 
 type IngestTransport interface {
 	StreamMetrics(
+		ctx context.Context,
 		stream pb.Ingest_StreamMetricsServer,
 	) error
 

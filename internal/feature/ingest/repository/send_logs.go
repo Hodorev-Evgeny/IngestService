@@ -22,8 +22,7 @@ func (r *IngestRepository) SendLog(
 		if err != nil {
 			return fmt.Errorf("could not marshal log entry: %w", err)
 		}
-
-		if err := r.producer.Produce("event.log", resp); err != nil {
+		if err = r.producer.Produce("event.log", resp); err != nil {
 			return fmt.Errorf("could not produce log: %w", err)
 		}
 	}

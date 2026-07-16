@@ -11,6 +11,11 @@ type IngestService interface {
 		ctx context.Context,
 		reqlog []core_domain.LogDomain,
 	) error
+
+	StreamMetrics(
+		ctx context.Context,
+		reqmetric []core_domain.MetricDomain,
+	) error
 }
 
 type IngestCase struct {
