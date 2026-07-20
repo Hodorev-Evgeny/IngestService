@@ -7,6 +7,7 @@ import (
 	"net"
 
 	core_logger "github.com/Hodorev-Evgeny/IngestService/internal/core/logger"
+	core_middleware "github.com/Hodorev-Evgeny/IngestService/internal/core/transport/middleware"
 	pb "github.com/Hodorev-Evgeny/mini-observability-platform-api/api/ingest"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/reflection"
@@ -47,7 +48,12 @@ func (s *Server) Start(ctx context.Context) error {
 		return err
 	}
 
-	opts := []grpc.ServerOption{}
+	opts := []grpc.ServerOption{
+		grpc.ChainStreamInterceptor(
+			core_middleware.LoggerStream,
+			core_middleware.PanicRecovery,
+		),
+	}
 	grpcServer := grpc.NewServer(opts...)
 	pb.RegisterIngestServer(grpcServer, s)
 	reflection.Register(grpcServer) /// убрать на продакшене

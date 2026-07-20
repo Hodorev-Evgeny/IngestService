@@ -25,7 +25,7 @@ func (s *Server) StreamMetrics(
 ) error {
 	ctx, cancel := context.WithTimeout(stream.Context(), s.config.TIMEOUT)
 	defer cancel()
-
+	
 	return s.ingestcase.StreamMetrics(ctx, stream)
 }
 
